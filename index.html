@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-<!-- Money app v2.9 · Shift Pay + Expenses in one app. Security rule: this page can't send anything to the internet. -->
+<!-- Money app v2.10 · Shift Pay + Expenses in one app. Security rule: this page can't send anything to the internet. -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Money</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -162,6 +162,16 @@ html.priv .amt:not(.peek):not(:focus){filter:blur(.32em);-webkit-user-select:non
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
 .sw:checked{background:#34c759} .sw:checked::after{transform:translateX(20px)}
 #lockMore .lockmsg,#lockStep2 .lockmsg{text-align:center}
+/* v2.10 */
+.hashbtn{padding-right:112px}
+.updbtn{right:64px}
+.backlink{display:block;border:0;background:none;color:var(--i-tint);font:17px var(--i-font);padding:14px 16px 0;cursor:pointer}
+.subt{font:700 30px/1.15 var(--i-dfont);margin:4px 16px 6px;letter-spacing:-.02em}
+.accrow{display:flex;align-items:center;gap:12px}
+.accrow .t{flex:1;min-width:0}
+.accin{display:block;width:100%;font:17px var(--i-font);color:var(--i-label);border:0;border-bottom:2px solid var(--i-tint);padding:2px 0 3px;background:transparent;outline:none;border-radius:0}
+.accren{border:0;background:none;color:var(--i-tint);font-size:19px;padding:6px 4px;cursor:pointer}
+.accdone{border:0;background:none;color:var(--i-tint);font:600 16px var(--i-font);padding:6px 2px;cursor:pointer}
 
 </style>
 </head>
@@ -169,7 +179,7 @@ html.priv .amt:not(.peek):not(:focus){filter:blur(.32em);-webkit-user-select:non
 <div class="sbar" aria-hidden="true"></div>
 <main>
   <section class="page" id="pg-home">
-    <header class="lt hashbtn"><div class="ldate" id="homeDate"></div><h1>Money</h1><button type="button" class="eyebtn" id="privBtn" aria-pressed="false" aria-label="Hide amounts"><svg class="eo" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ec" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></header>
+    <header class="lt hashbtn"><div class="ldate" id="homeDate"></div><h1>Money</h1><button type="button" class="eyebtn updbtn" id="updBtn" aria-label="Update SMS from Total.txt"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg></button><button type="button" class="eyebtn" id="privBtn" aria-pressed="false" aria-label="Hide amounts"><svg class="eo" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ec" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></header>
     <div id="home"></div>
   </section>
   <section class="page" id="pg-pay" hidden>
@@ -178,7 +188,7 @@ html.priv .amt:not(.peek):not(:focus){filter:blur(.32em);-webkit-user-select:non
   </section>
   <section class="page" id="pg-exp" hidden><div id="exp"></div></section>
   <section class="page" id="pg-more" hidden>
-    <header class="lt"><h1>More</h1></header>
+    <header class="lt" id="moreHead"><h1>More</h1></header>
     <div id="more"></div>
   </section>
 </main>
@@ -189,6 +199,19 @@ html.priv .amt:not(.peek):not(:focus){filter:blur(.32em);-webkit-user-select:non
   <button type="button" role="tab" data-tab="expend" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/></svg>Expenditure</button>
   <button type="button" role="tab" data-tab="more" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg>More</button>
 </nav>
+<div class="lock sheet" id="upd" hidden role="dialog" aria-modal="true" aria-labelledby="updTitle">
+  <div class="lockcard">
+    <div class="lockicon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg></div>
+    <h2 id="updTitle">Update SMS</h2>
+    <p class="lockmsg">Brings in new bank SMS from <b>Total.txt</b>.<br>Nothing else changes, so no backup is needed afterwards.</p>
+    <p class="lastsync" id="updLast"></p>
+    <button type="button" class="pbtn" id="updPick">Choose Total.txt</button>
+    <p class="lhint">In <b>iCloud Drive › Shortcuts</b>, tap Total.txt.<br>Use <b>⇅ Sync</b> (More) only after the laptop changed something.</p>
+    <div class="lockerr" id="updErr" hidden></div>
+    <button type="button" class="linkb" id="updClose">Not now</button>
+  </div>
+</div>
+<input type="file" id="updFile" hidden>
 <div class="lock" id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lockTitle">
   <div class="lockcard">
     <div class="lockicon" aria-hidden="true">⇅</div>
@@ -388,6 +411,14 @@ input[type=date],input[type=month],input[type=time],input[type=datetime-local]{-
 .fx-result{background:var(--i-tintbg)}
 .fx-result small{font-size:13px;color:var(--i-2)}
 .mtag{display:block;font-size:13px;font-weight:400;color:var(--i-2);margin-top:2px}
+/* v2.10 Plan ↔ bank SMS link */
+.l4{font-family:inherit;font-weight:400;font-size:inherit;color:var(--i-3,#8e8e93);background:none;border:0;padding:0 0 0 2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.smssel{-webkit-appearance:none;appearance:none;width:100%;margin:0;padding:11px 36px 11px 12px;border:0;border-radius:10px;background:rgba(118,118,128,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238e8e93' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 13px center;font:16px var(--i-font,-apple-system,system-ui);color:inherit}
+.smsbox{display:flex;align-items:center;gap:10px;margin:10px 0 2px;padding:9px 11px;border-radius:10px;background:rgba(52,199,89,.12)}
+.smsbox>div{min-width:0;flex:1}
+.smsbox b{display:block;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.smsbox span{display:block;font-size:12.5px;color:var(--i-2,#6c6c70);margin-top:2px;line-height:1.35}
+.smsuse{flex:none;border:0;border-radius:8px;padding:6px 14px;background:rgba(0,122,255,.12);color:#007aff;font:600 14px var(--i-font,-apple-system,system-ui);cursor:pointer}
 </style><div class="root"><div class="wrap">
 <h1>Shift pay calculator</h1><p class="sub">Estimate your monthly salary and plan your expenditure. <span style="opacity:.55;font-size:11px">Version 26 Nov 2026 (D)</span></p>
 <div id="banner" class="banner" hidden></div>
@@ -838,7 +869,7 @@ input[type=date],input[type=month],input[type=time],input[type=datetime-local]{-
 </div></template>
 <script>
 "use strict";
-const APP_VERSION="2.9";
+const APP_VERSION="2.10";
 /* Each engine sees only its own compartment when it looks up parts of the page. */
 function mount(id){
   const host=document.getElementById(id), root=host.attachShadow({mode:"open"});
@@ -1157,9 +1188,27 @@ function renderFxPage(){const L2=[...S.fx].sort((a,b)=>(a.date||'').localeCompar
 $('fxTable').addEventListener('change',e=>{const d=e.target.dataset;const x=S.fx.find(a=>a.id==(d.fxd||d.fxr||d.fxn||d.fxf||d.fxk));if(!x)return;if(d.fxf){const v=Math.round(Math.max(0,parseFloat(e.target.value)||0)*1000)/1000;if(v<x.kwd)x.fee=v}if(d.fxk){const v=Math.round((parseFloat(e.target.value)||0)*1000)/1000,dl=Math.round((v-x.kwd)*1000)/1000;x.from=x.from||{};const ks=Object.keys(x.from),sal=ensureSal(),k=ks.includes(String(sal))?String(sal):ks[0];if(v>(+x.fee||0)&&k&&x.from[k]+dl>=0){x.from[k]=Math.round((x.from[k]+dl)*1000)/1000;x.kwd=v}else if(v>(+x.fee||0)&&!k){x.kwd=v}}if(d.fxd){x.date=e.target.value}if(d.fxr){const v=parseFloat(e.target.value)||0;if(v>0)x.rate=v}if(d.fxn)x.note=e.target.value.trim();save();setTimeout(()=>{renderFxPage();renderFxList()},0)});
 $('fxTable').addEventListener('click',e=>{const id=e.target.dataset.fxdel2;if(!id)return;const x=S.fx.find(a=>a.id==id);if(!x)return;ask('Delete this exchange?','This removes the exchange of '+f3(x.kwd)+' KWD and puts the money back into the accounts for '+MN[+x.mon.slice(5)-1]+' '+x.mon.slice(0,4)+'.','Delete exchange',()=>{S.fx=S.fx.filter(a=>a.id!=id);save();renderFxPage();renderFxList();renderTotals()})});
 $('fxCsv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',L2=[...S.fx].sort((a,b)=>(a.date||'').localeCompare(b.date||''));const txt='\ufeff'+[['S.No','Date','Amount paid (KWD)','Fee (KWD)','Exchanged after fee (KWD)','Exchange rate','INR received','Taken from','Counted in','Details'].map(q).join(',')].concat(L2.map((x,i)=>[i+1,x.date,x.kwd,+x.fee||0,fxNet(x),x.rate,fxInr(fxNet(x),x.rate),Object.keys(x.from||{}).map(id=>accName(id)+' '+x.from[id]).join('; '),x.mon,x.note||''].map(q).join(','))).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download='shiftpay-exchanges-'+today()+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};
-function renderCards(){$('cardList').innerHTML=S.cards.map(c=>`<div class="activity-row"><div class="entry-main"><div class="entry-title">${esc(c.name)}</div><div class="row"><div><label for="cl_${c.id}">Total limit (KWD)</label><input id="cl_${c.id}" type="number" min="0" step="0.001" data-limit="${c.id}" value="${esc(c.limit??'')}" placeholder="0.000"></div><div><label for="cr_${c.id}">Limit left (KWD)</label><input id="cr_${c.id}" type="number" min="0" step="0.001" data-rem="${c.id}" value="${esc(S.pm[S.mon]?.cc?.[c.id]??'')}" placeholder="${effCc(c.id)==null?'0.000':f3(effCc(c.id))}"></div></div></div><div class="entry-tools"><button type="button" class="delete-entry" data-cdel="${c.id}" title="Delete card" aria-label="Delete ${esc(c.name)}">×</button></div></div>`).join('')}
+/* v2.10 (iPhone): link Plan accounts and cards to the accounts found in bank SMS (by account number).
+   window.__smsAcc() is given by the Money app: [{id,isCard,l4,name,left,when,paid,salary}] */
+const SMSL=()=>{try{return(typeof window.__smsAcc==='function'&&window.__smsAcc())||[]}catch(e){return[]}};
+function smsLink(){const L=SMSL();if(!L.length)return false;if(!Array.isArray(S.smsIgn))S.smsIgn=[];let ch=false;
+ const used=new Set([...S.acc,...S.cards].map(x=>x.sms).filter(Boolean));
+ for(const isC of [false,true]){const list=isC?S.cards:S.acc,free=()=>L.filter(a=>a.isCard===isC&&!used.has(a.id)&&!S.smsIgn.includes(a.id));
+  const link=(x,a)=>{x.sms=a.id;used.add(a.id);ch=true};
+  if(!isC){const sa=list.find(x=>x.id==S.salAcc&&!x.sms),ss=free().find(a=>a.salary);if(sa&&ss)link(sa,ss)}
+  list.filter(x=>!x.sms).forEach(x=>{const m=free().find(a=>a.l4&&String(x.name).includes(a.l4));if(m)link(x,m)});
+  const ul=list.filter(x=>!x.sms&&!x.noSms),fr=free();
+  if(ul.length===1&&fr.length===1)link(ul[0],fr[0]);
+  else if(!ul.length)fr.forEach(a=>{const id=(isC?'card-':'acc-')+Date.now().toString(36)+Math.random().toString(36).slice(2,6);list.push(isC?{id,name:a.name,limit:'',sms:a.id}:{id,name:a.name,sms:a.id});used.add(a.id);ch=true})}
+ if(ch)ensureSal();return ch}
+const smsOpen=new Set();
+function smsUI(x,isC){const L=SMSL().filter(a=>a.isCard===isC);if(!L.length)return'';const cur=L.find(a=>a.id==x.sms),done=(x.sms&&cur||x.noSms)&&!smsOpen.has(x.id);
+ return(done?'':`<label for="sl_${x.id}">Linked to bank SMS</label><select id="sl_${x.id}" class="smssel" data-smsl="${x.id}" data-k="${isC?'c':'a'}"><option value="">Not linked (no SMS)</option>${L.map(a=>`<option value="${esc(a.id)}"${a.id==x.sms?' selected':''}>${esc(a.name)}</option>`).join('')}</select>`)+
+ (cur&&cur.left!=null?`<div class="smsbox"><div><b>${f3(cur.left)} KWD ${isC?'limit left':'balance'}</b><span>from SMS · ${esc(cur.when||'')}${cur.paid?' · incl. bill paid '+f3(cur.paid):''}</span></div><button type="button" class="smsuse" data-use="${x.id}" data-k="${isC?'c':'a'}">Use</button></div>`:'')}
+const l4tag=x=>{if(!SMSL().length)return'';const a=SMSL().find(a=>a.id==x.sms);if(a)return` <button type="button" class="l4" data-smsedit="${x.id}" title="Change the SMS link">•••${esc(a.l4||'')}</button>`;return x.noSms?` <button type="button" class="l4" data-smsedit="${x.id}" title="Link to bank SMS">· no SMS</button>`:''};
+function renderCards(){$('cardList').innerHTML=S.cards.map(c=>`<div class="activity-row"><div class="entry-main"><div class="entry-title">${esc(c.name)}${l4tag(c)}</div><div class="row"><div><label for="cl_${c.id}">Total limit (KWD)</label><input id="cl_${c.id}" type="number" min="0" step="0.001" data-limit="${c.id}" value="${esc(c.limit??'')}" placeholder="0.000"></div><div><label for="cr_${c.id}">Limit left (KWD)</label><input id="cr_${c.id}" type="number" min="0" step="0.001" data-rem="${c.id}" value="${esc(S.pm[S.mon]?.cc?.[c.id]??'')}" placeholder="${effCc(c.id)==null?'0.000':f3(effCc(c.id))}"></div></div>${smsUI(c,true)}</div><div class="entry-tools"><button type="button" class="delete-entry" data-cdel="${c.id}" title="Delete card" aria-label="Delete ${esc(c.name)}">×</button></div></div>`).join('')}
 function renderAccounts(){const prev=S.pm[pk(S.mon)]?.res||{},r0=S.pm[S.mon]||{},sal=ensureSal(),multi=S.acc.length>1;
- $('accountList').innerHTML=S.acc.map(c=>`<div class="activity-row"><div class="entry-main"><div class="entry-title">${esc(c.name)}</div>${multi?`<label class="salopt"><input type="radio" name="salacc" data-sal="${c.id}"${c.id==sal?' checked':''}> Salary account (keeps the money that is left)</label>`:''}<label for="op_${c.id}">Opening balance this month (KWD)</label><input id="op_${c.id}" type="number" min="0" step="0.001" data-open="${c.id}" value="${esc(r0.open?.[c.id]??'')}" placeholder="${f3(prev[c.id]||0)}"><p class="hint" style="margin:4px 0 0">Leave empty to use the plan. Type the real bank balance to see the difference on the Data page.</p></div><div class="entry-tools"><button type="button" class="delete-entry" data-adel="${c.id}" title="Delete account" aria-label="Delete ${esc(c.name)}">×</button></div></div>`).join('');
+ $('accountList').innerHTML=S.acc.map(c=>`<div class="activity-row"><div class="entry-main"><div class="entry-title">${esc(c.name)}${l4tag(c)}</div>${multi?`<label class="salopt"><input type="radio" name="salacc" data-sal="${c.id}"${c.id==sal?' checked':''}> Salary account (keeps the money that is left)</label>`:''}<label for="op_${c.id}">Opening balance this month (KWD)</label><input id="op_${c.id}" type="number" min="0" step="0.001" data-open="${c.id}" value="${esc(r0.open?.[c.id]??'')}" placeholder="${f3(prev[c.id]||0)}">${c.sms&&SMSL().length?'':'<p class="hint" style="margin:4px 0 0">Leave empty to use the plan. Type the real bank balance to see the difference on the Data page.</p>'}${smsUI(c,false)}</div><div class="entry-tools"><button type="button" class="delete-entry" data-adel="${c.id}" title="Delete account" aria-label="Delete ${esc(c.name)}">×</button></div></div>`).join('');
  $('allocList').innerHTML=S.acc.map(c=>{const last=c.id==sal;return`<div class="allocation-row"><div class="allocation-name"><b>${esc(c.name)}</b><span>Opening: <i id="ao_${c.id}"></i> KWD</span></div><div class="allocation-input"><div class="proj-label">Projected balance</div><div class="proj" id="ac_${c.id}"></div>${last?`<div class="allocation-value" id="aa_${c.id}"></div><p class="sm" id="ax_${c.id}" style="margin:4px 0 0"></p>`:`${(r0.add?.[c.id]??0)<0?`<p class="allocation-value" style="margin:8px 0 4px">Transferred to the salary account: <b>${f3(-r0.add[c.id])} KWD</b></p><div class="bk"><button class="btn alt" type="button" data-tchg="${c.id}">Change</button><button class="btn alt" type="button" data-trm="${c.id}">Remove</button></div>`:`<label>Projected balance you want (KWD)</label><input type="number" min="0" step="0.001" data-tgt="${c.id}" value="${esc(r0.tgt?.[c.id]??'')}" placeholder="Leave empty if no credit or debit is needed"><p class="allocation-value" id="ad_${c.id}" style="margin:6px 0 4px"></p><p class="sm" id="ax_${c.id}" style="margin:0 0 4px"></p><button class="linkbtn" type="button" data-tchg="${c.id}">Transfer to the salary account instead</button>`}`}</div></div>`}).join('')}
 function renderActs(){$('activityList').innerHTML=S.act.map((a,i)=>`<div class="activity-row"><div class="entry-main"><div class="entry-title">${esc(a.name)}</div><label for="am${i}">Monthly amount (KWD)</label><input id="am${i}" type="number" min="0" step="0.001" data-act="${i}" value="${esc(a.amount??'')}" placeholder="0.000"></div><div class="entry-tools"><button type="button" class="delete-entry" data-adl="${i}" title="Delete activity" aria-label="Delete ${esc(a.name)}">×</button></div></div>`).join('')}
 const othL=()=>S.pm[S.mon]?.oth||[];
@@ -1189,7 +1238,7 @@ function renderTotals(){
  if(SHORT.need)msg='The salary account is short by '+f3(SHORT.need)+' KWD.';else if(avail<0)msg='The plan was short by '+f3(-avail)+' KWD. It is covered by money transferred to the salary account.';
  const neg=rows.filter(r=>r.cl<0).map(r=>r.c.name);if(neg.length)msg+=(msg?' ':'')+(neg.join(', ')+' would go below zero.');
  $('short').textContent=msg;$('short').className=(SHORT.need||neg.length)?'neg':'sm';$('shortAct').innerHTML=(SHORT.need&&all.some(x=>x.max>0.0005))?'<button class="btn" type="button" id="tpop">Transfer money to the salary account</button>':''}
-function syncExp(){const r=S.pm[S.mon]||{};for(const id in FM){const f=FM[id];$(id).value=r[f]??'';$(id).placeholder=REC.includes(f)?f3(eff(f)):'0.000'}
+function syncExp(){if(smsLink())save();const r=S.pm[S.mon]||{};for(const id in FM){const f=FM[id];$(id).value=r[f]??'';$(id).placeholder=REC.includes(f)?f3(eff(f)):'0.000'}
  if(!$('fxRate').value&&S.fxRate)$('fxRate').value=S.fxRate;if(!$('fxFee').value&&S.fxFee)$('fxFee').value=S.fxFee;fxFill();renderCards();renderAccounts();renderActs();renderOth();renderFxFrom();renderFxList();renderTotals()}
 const sg=x=>(x<0?'−':x>0?'+':'')+f3(Math.abs(x));
 function diffCell(d){const a=d.acc.filter(x=>x.d!=null&&x.d!==undefined);if(!a.length)return'–';const t=a.reduce((n,x)=>n+x.d,0);return`<b class="${t<0?'neg':''}">${sg(t)}</b>`+(a.length>1?a.map(x=>`<div class="sm">${esc(x.n)} ${sg(x.d)}</div>`).join(''):'')}
@@ -1203,9 +1252,14 @@ function showTab(t){$('calc').hidden=t!='s';$('leavepage').hidden=t!='l';$('expe
  [['s','salaryTab'],['l','leaveTab'],['e','expenditureTab'],['x','fxTab'],['d','dataTab']].forEach(([k,id])=>$(id).setAttribute('aria-selected',k==t));if(t=='e'){syncExp();setTimeout(checkShort,80)}if(t=='x')renderFxPage();if(t=='d')renderData();else hiMonth=''}
 for(const id in FM)$(id).addEventListener('input',()=>{setF(FM[id],valOf(id));save();renderTotals()});
 $('cardList').addEventListener('input',e=>{const l=e.target.dataset.limit,r=e.target.dataset.rem;if(l){S.cards.find(c=>c.id==l).limit=e.target.value===''?'':Math.max(0,parseFloat(e.target.value)||0);save();renderTotals()}if(r){setIn('cc',r,e.target.value===''?null:Math.max(0,parseFloat(e.target.value)||0));save();renderTotals()}});
-$('cardList').addEventListener('click',e=>{const id=e.target.dataset.cdel;if(!id)return;const c=S.cards.find(x=>x.id==id);ask('Delete credit card?','This removes '+(c?c.name:'the card')+' from every month.','Delete card',()=>{S.cards=S.cards.filter(x=>x.id!=id);save();syncExp()})});
+$('cardList').addEventListener('click',e=>{const id=e.target.dataset.cdel;if(!id)return;const c=S.cards.find(x=>x.id==id);ask('Delete credit card?','This removes '+(c?c.name:'the card')+' from every month.','Delete card',()=>{if(c&&c.sms){S.smsIgn=S.smsIgn||[];if(!S.smsIgn.includes(c.sms))S.smsIgn.push(c.sms)}S.cards=S.cards.filter(x=>x.id!=id);save();syncExp()})});
 $('accountList').addEventListener('input',e=>{const id=e.target.dataset.open;if(!id)return;setIn('open',id,valOf('op_'+id));save();renderTotals()});
 $('allocList').addEventListener('input',e=>{const id=e.target.dataset.tgt;if(!id)return;setIn('tgt',id,e.target.value===''?null:Math.max(0,parseFloat(e.target.value)||0));setIn('add',id,null);save();renderTotals()});
+function smsHandlers(box){box.addEventListener('change',e=>{const id=e.target.dataset.smsl;if(!id)return;const isC=e.target.dataset.k=='c',list=isC?S.cards:S.acc,x=list.find(z=>z.id==id);if(!x)return;const v=e.target.value;
+  smsOpen.delete(id);[...S.acc,...S.cards].forEach(z=>{if(z!==x&&v&&z.sms==v){delete z.sms;z.noSms=true}});if(v){x.sms=v;delete x.noSms;S.smsIgn=(S.smsIgn||[]).filter(i=>i!=v)}else{delete x.sms;x.noSms=true}save();renderCards();renderAccounts();renderTotals()});
+ box.addEventListener('click',e=>{const t=e.target.closest('[data-smsedit]');if(t){const id=t.dataset.smsedit;smsOpen.has(id)?smsOpen.delete(id):smsOpen.add(id);renderCards();renderAccounts();renderTotals();return}const b=e.target.closest('[data-use]');if(!b)return;const isC=b.dataset.k=='c',x=(isC?S.cards:S.acc).find(z=>z.id==b.dataset.use),a=x&&SMSL().find(z=>z.id==x.sms);if(!a||a.left==null)return;
+  const inp=$((isC?'cr_':'op_')+x.id);if(!inp)return;inp.value=String(Math.round(a.left*1000)/1000);inp.dispatchEvent(new Event('input',{bubbles:true}));b.textContent='✓ Used';setTimeout(()=>{b.textContent='Use'},1500)})}
+smsHandlers($('cardList'));smsHandlers($('accountList'));
 $('accountList').addEventListener('change',e=>{const id=e.target.dataset.sal;if(!id)return;S.salAcc=id;save();renderAccounts();renderTotals()});
 let SHORT={need:0,sal:'',all:[]},askedKey='',tThen=null;
 const dlgOpen=()=>{try{return !!document.querySelector('dialog[open]')}catch(e){return false}};
@@ -1225,7 +1279,7 @@ $('entryConfirm').addEventListener('click',()=>setTimeout(checkShort,150));
 $('shortAct').addEventListener('click',e=>{if(e.target.id=='tpop')openTransfer(null)});
 $('allocList').addEventListener('click',e=>{const c=e.target.dataset.tchg,r=e.target.dataset.trm;if(c)openTransfer(c);if(r){setIn('add',r,null);setIn('tgt',r,null);save();renderAccounts();renderTotals()}});
 
-$('accountList').addEventListener('click',e=>{const id=e.target.dataset.adel;if(!id)return;const c=S.acc.find(x=>x.id==id);ask('Delete account?','This removes '+(c?c.name:'the account')+' from every month.','Delete account',()=>{S.acc=S.acc.filter(x=>x.id!=id);ensureSal();save();syncExp()})});
+$('accountList').addEventListener('click',e=>{const id=e.target.dataset.adel;if(!id)return;const c=S.acc.find(x=>x.id==id);ask('Delete account?','This removes '+(c?c.name:'the account')+' from every month.','Delete account',()=>{if(c&&c.sms){S.smsIgn=S.smsIgn||[];if(!S.smsIgn.includes(c.sms))S.smsIgn.push(c.sms)}S.acc=S.acc.filter(x=>x.id!=id);ensureSal();save();syncExp()})});
 $('activityList').addEventListener('input',e=>{const i=e.target.dataset.act;if(i==null)return;S.act[+i].amount=e.target.value===''?'':Math.max(0,parseFloat(e.target.value)||0);save();renderTotals()});
 $('activityList').addEventListener('click',e=>{const i=e.target.dataset.adl;if(i==null)return;const a=S.act[+i];ask('Delete activity?','This removes '+(a?a.name:'the activity')+' from every month.','Delete activity',()=>{S.act.splice(+i,1);save();renderActs();renderTotals()})});
 $('oeadd').onclick=()=>{const n=$('oen').value.trim(),a=Math.round((parseFloat($('oea').value)||0)*1000)/1000;if(!(a>0))return;const r=rec();r.oth=r.oth||[];r.oth.push({n:n||'Other',a});$('oen').value=$('oea').value='';save();renderOth();renderTotals()};
@@ -1278,6 +1332,7 @@ if(!Object.keys(S.fy).length)setTimeout(openSetup,60);
  save:()=>save(),f3:x=>f3(x),el:id=>$(id),renderFxList:()=>{try{renderFxList();renderTotals()}catch(e){}},
  restoreFromText:t=>restoreFromText(t),makeBackup:()=>makeBackup(),
  markBackedUp:()=>{S.lastBackup=Date.now();save();try{updBanner()}catch(e){}},
+ smsRefresh:()=>{try{if(smsLink())save();renderCards();renderAccounts();renderTotals()}catch(e){}},
  refresh:()=>{S.fy=S.fy||{};S.hol=S.hol||[];S.rest=S.rest||[];S.ot=S.ot||{};S.leave=S.leave||[];S.monthData=S.monthData||{};S.pm=S.pm||{};S.acc=S.acc||[];S.act=S.act||[];S.yr=S.yr||[];S.cards=S.cards||[];S.fx=S.fx||[];S.wt=S.wt||{};S.data=S.data||{};S.leaveCredits=S.leaveCredits||[];S.col={...DEF,...(S.col||{})};S.G=S.G||'A';S.mon=S.mon||defMon();S.div=208;S.otb=0;S.skip=true;S.rs=S.rs||'';S.re=S.re||'';S.ext=S.ext||0;S.ded=S.ded||0;save();fill();loadMonthFields();syncExp();run();updBanner();}};
 })(PAYM.doc); }catch(e){ console.error("Shift Pay failed to start",e); }
 </script>
@@ -1287,8 +1342,9 @@ try{ EXP=(function(document){ let __api=null;
 (function(){
 "use strict";
 const CUR="KWD";
-const APP_VERSION="3.10", APP_DATE="28 Nov 2026";
+const APP_VERSION="3.11", APP_DATE="2 Dec 2026";
 const CHANGELOG=[
+ ["3.11","2 Dec 2026","Display names for accounts and cards can be set from the iPhone app; original SMS name kept"],
  ["3.10","28 Nov 2026","Card figures shared with the iPhone Home screen (available limit incl. bills paid)"],
  ["3.9","26 Nov 2026","expense_data.json can also carry Shift Pay (one file for everything) · safer rule editor"],
  ["3.7","25 Nov 2026","An account SMS that mentions a credit card (bill payment) stays an account · credit card shows your bill payment straight away · loan payments never counted as spending · chart info box hides when you lift your finger"],
@@ -1843,6 +1899,10 @@ const acctId=t=>{ const l4=t.account_last4;
   return (card?"card":"acct")+":"+(l4||"?"); };
 function acctName(id){
   if(S.accounts[id]&&S.accounts[id].name) return S.accounts[id].name;
+  return autoAcctName(id);
+}
+/* the name made from the SMS (bank + last 4 digits), used when no display name is set */
+function autoAcctName(id){
   const [kind,l4]=id.split(":"); const tx=ALL.filter(t=>acctId(t)===id);
   const cnt={}; tx.forEach(t=>{ const s=norm(t.sender); if(s) cnt[s]=(cnt[s]||0)+1; }); const bank=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
   const credit=tx.some(t=>t.balance_type==="available_limit"||/credit card/i.test(t.source));
@@ -2650,6 +2710,9 @@ showSync(); if(HAS_FS) connectFolder(false);
  fmt:n=>fmt(n),catIcon:c=>catIcon(c),catColor:c=>catColor(c),openSettings:()=>openSettings(),openBudgets:()=>openBudgets(),
  saveToICloud:()=>saveToICloud(),update:()=>$("updChip").click(),el:id=>$(id),
  cards:V=>accountList().filter(id=>String(id).startsWith("card")).map(id=>acctInfo(id,V)),
+ accounts:()=>accountList().map(id=>({id,isCard:String(id).startsWith("card"),l4:String(id).split(":")[1]||"",name:acctName(id),auto:autoAcctName(id),custom:!!(S.accounts[id]&&S.accounts[id].name)})),
+ acctInfo:(id,V)=>acctInfo(id,V),
+ rename:(id,name)=>{ name=String(name||"").replace(/\s+/g," ").trim().slice(0,40); if(name&&name!==autoAcctName(id)) S.accounts[id]={name}; else delete S.accounts[id]; saveSettings(); try{ render(); }catch(e){} },
  buildAll:()=>buildAll(),importFiles:fs=>onFiles({target:{files:fs,value:""}})};
 })();
 
@@ -2826,6 +2889,7 @@ function go(t,opt){
   if(SUB[t]) parent=opt.from||(SUB[cur]?parent:(cur||"more"));
   cur=t; calcCache.clear(); linkCache=null;
   document.querySelectorAll(".page").forEach(p=>p.hidden=p.id!==PAGE[t]);
+  if(t==="expend") smsChanged();
   if(PAYTAB[t]){ try{PAY&&PAY.showTab(PAYTAB[t][0])}catch(e){} $s("payTitle").textContent=PAYTAB[t][1]; $s("payBack").hidden=!SUB[t]; $s("payBack").textContent="‹ "+(NAMES[parent]||"Back"); refreshLinks(); }
   const top=SUB[t]?parent:t;
   document.querySelectorAll(".tabbar button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===top));
@@ -2884,7 +2948,7 @@ function monthCard(){
   const money=V.current!=null?V.current:V.opening;
   return `<div class="gh">${esc(C[0].label||"This month")}</div><div class="grp"><button class="cell sumcard" data-go="exp" style="display:block">
     ${row("Money now",V.current!=null?V.curNote:V.openNote,money!=null?k3(money):"—")}
-    ${cards.map(c=>row("Card "+l4(c.id)+" left","available limit · "+dShort(c.asOf)+(c.paid?" · incl. bill paid":""),k3(c.left))).join("")}
+    ${cards.map(c=>row(esc(c.name)+" left","available limit · "+dShort(c.asOf)+(c.paid?" · incl. bill paid":""),k3(c.left))).join("")}
     ${row("Spent","this month",k3(V.spent))}
     <div class="kstart">Started with <b>${V.opening!=null?k3(V.opening):"—"}</b>${V.openNote?" · "+esc(V.openNote.replace(/\s\d{1,2}:\d{2}/,"").replace(/^on salary day · /,"salary day ")):""}</div>
     ${budHtml}</button></div>`;
@@ -2925,6 +2989,7 @@ $s("home").addEventListener("click",e=>{ const b=e.target.closest("[data-go],[da
 /* ---------- More ---------- */
 function cell(icon,bg,title,sub,attr,chev){ return `<button class="cell ic${chev===false?" act":""}" ${attr}><div class="ibox" style="background:${bg};color:#fff">${icon}</div><div class="t">${title}${sub?`<small>${sub}</small>`:""}</div>${chev===false?"":'<span class="chev">›</span>'}</button>`; }
 function renderMore(){
+  { const h=$s("moreHead"); if(h) h.hidden=false; }
   let payV="", expV="";
   try{ payV=(PAYM.root.querySelector(".sub span")||{}).textContent||""; }catch(e){}
   try{ expV=(EXP.el("ver")||{}).textContent||""; }catch(e){}
@@ -2939,6 +3004,7 @@ function renderMore(){
    ${cell("🌴","#34c759","Leaves","Leave records, balance and entitlement",'data-go="leaves"')}
    ${cell("₹","#ff9500","Exchanges to India","Your list + transfers found in bank SMS",'data-go="fx"')}</div>
   <div class="gh">Expenses</div><div class="grp">
+   ${cell("🏦","#007aff","Accounts &amp; cards","Names shown on Home, Expenses and Plan",'data-act="accounts"')}
    ${cell("🎯","#ff2d55","Budgets","",'data-act="budgets"')}
    ${cell("⚙️","#8e8e93","Expenses settings","Categories, rules, learned merchants",'data-act="settings"')}</div>
   <div class="gh">Appearance</div><div class="grp"><div class="cell static"><div class="look" id="look" style="flex:1">${["light","dark","auto"].map(v=>`<button type="button" data-look="${v}" aria-pressed="${getLook()===v}">${{light:"☀️ Light",dark:"🌙 Dark",auto:"Automatic"}[v]}</button>`).join("")}</div></div></div>
@@ -2967,6 +3033,9 @@ $s("more").addEventListener("click",e=>{ if(e.target.closest("button[data-look]"
   const a=b.dataset.act;
   if(!a) return go(b.dataset.go,{from:"more"});
   if(a==="sync") return openSync("sheet");
+  if(a==="accounts") return renderAccPage();
+  if(a==="accBack") return renderMore();
+  if(a==="ren"){ accEdit=b.dataset.id; return renderAccPage(); }
   if(a==="backupAll") return backupAll();
   if(a==="restore") return $s("restoreFile").click();
   if(!EXP) return;
@@ -3083,7 +3152,7 @@ function lastSyncText(){ const t=lastSync(); if(!t) return "never"; const d=new 
 let lastTakeNewer=false, fileHadSP=false;
 window.__moneyHooks={ in:sp=>{ fileHadSP=true; const r=SPSYNC.take(sp); lastTakeNewer=lastTakeNewer||r; return r; }, out:()=>SPSYNC.out() };
 if(PAY) SPSYNC.init({pay:PAY,key:"money_shiftpay_sync",markOnOut:false,onLocalChange:()=>updBars()});
-function isDirty(){ const t=lastSync(); let e=0; try{ e=+EXP.S.updated||0; }catch(_){} return t>0&&(SPSYNC.lastChange()>t+1500||e>t+1500); }
+function isDirty(){ const t=Math.max(lastSync(),lastSync()?(+ls.get("money_clean_at")||0):0); let e=0; try{ e=+EXP.S.updated||0; }catch(_){} return t>0&&(SPSYNC.lastChange()>t+1500||e>t+1500); }
 /* One simple bar at the top: shows only when there is something to back up. Nothing is ever locked. */
 function updBars(){ const never=!lastSync(), show=$s("lock").hidden&&(never||isDirty());
   $s("dirtyTxt").textContent=never?"Not synced with iCloud yet":"Changes not backed up";
@@ -3114,7 +3183,7 @@ $s("syncFile").addEventListener("change",async e=>{
   if(!syncGot.json&&!syncGot.txt){ dirtyBefore=isDirty()||!lastSync(); lastTakeNewer=false; fileHadSP=false; }
   try{ await EXP.importFiles(json?[json,...txt]:txt); }catch(err){ return syncErr("The file couldn't be loaded ("+(err&&err.message||"unknown error")+")."); }
   if(json) syncGot.json=true; if(txt.length) syncGot.txt=true;
-  calcCache.clear(); linkCache=null;
+  calcCache.clear(); linkCache=null; smsCache=null;
   if(SPSYNC.pending) return showChoice();
   nextSyncStep();
 });
@@ -3193,6 +3262,54 @@ const PRIV=(function(){
 $s("privBtn").onclick=()=>{ PRIV.set(!PRIV.on); toast(PRIV.on?"Amounts hidden — tap one to peek":"Amounts shown"); };
 $s("more").addEventListener("change",e=>{ const c=e.target.closest("input[data-priv]"); if(!c) return;
   const k=c.dataset.priv; if(k==="on") PRIV.set(c.checked); else { try{ localStorage.setItem("money_priv_"+k,c.checked?"1":""); }catch(_){} if(k==="start"&&c.checked) { PRIV.set(true); renderMore(); } } });
+
+/* ---------- v2.10: bank SMS accounts for Plan, display names ---------- */
+let smsCache=null, smsAt=0;
+window.__smsAcc=()=>{ if(!EXP||!EXP.accounts) return []; if(smsCache&&Date.now()-smsAt<800) return smsCache;
+  let out=[]; try{ const C=expCycles(), V=C.length?EXP.computeView(C[0]):null;
+    out=EXP.accounts().map(a=>{ const i=V?EXP.acctInfo(a.id,V):{}; return {id:a.id,isCard:a.isCard,l4:a.l4==="?"?"":a.l4,name:a.name,
+      left:i.left==null?null:i.left, when:i.asOf?dShort(i.asOf):"", paid:i.paid||0, salary:EXP.ALL.some(t=>t.salary&&t.acct===a.id)}; }); }catch(e){}
+  smsCache=out; smsAt=Date.now(); return out; };
+const smsChanged=()=>{ smsCache=null; calcCache.clear(); linkCache=null; try{ PAY&&PAY.smsRefresh&&PAY.smsRefresh(); }catch(e){} };
+let accEdit=null;
+function renderAccPage(){
+  const L=EXP&&EXP.accounts?EXP.accounts():[];
+  const row=a=>{ const ed=accEdit===a.id, ic=a.isCard?["💳","rgba(255,149,0,.15)"]:["🏦","rgba(0,122,255,.12)"];
+    return `<div class="cell static accrow"><div class="ibox" style="background:${ic[1]}">${ic[0]}</div><div class="t">${ed?`<input class="accin" id="accIn" value="${esc(a.custom?a.name:"")}" placeholder="${esc(a.auto)}" maxlength="40" enterkeyhint="done">`:esc(a.name)}<small>${esc(a.auto)}${a.custom?"":" · original name"}</small></div>${ed?`<button type="button" class="accdone" id="accDone">Done</button>`:`<button type="button" class="accren" data-act="ren" data-id="${esc(a.id)}" aria-label="Rename ${esc(a.name)}">✎</button>`}</div>`; };
+  $s("moreHead").hidden=true;
+  $s("more").innerHTML=`<button type="button" class="backlink" data-act="accBack">‹ More</button><h2 class="subt">Accounts &amp; cards</h2>
+   ${L.length?`<div class="gh">From your bank SMS</div><div class="grp">${L.map(row).join("")}</div>
+   <p class="gf">Names are for display only — on Home, Expenses and Plan. Account numbers, SMS and transactions don't change. Clear a name to go back to the original. Saved in expense_data.json.</p>`
+   :`<div class="grp"><div class="empty">No bank SMS loaded yet.</div></div>`}`;
+  window.scrollTo(0,0);
+  const inp=$s("accIn"); if(inp){ inp.focus(); const done=()=>saveAccName(inp.value); $s("accDone").onclick=done; inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); done(); } }; }
+}
+function saveAccName(v){ const id=accEdit; accEdit=null; if(!id) return renderAccPage();
+  const before=EXP.accounts().find(a=>a.id===id); EXP.rename(id,v); const after=EXP.accounts().find(a=>a.id===id);
+  // Plan items linked to this SMS account take the same name
+  try{ if(PAY&&after&&before&&before.name!==after.name){ [...(PAY.S.acc||[]),...(PAY.S.cards||[])].forEach(x=>{ if(x.sms===id) x.name=after.name; }); PAY.save(); } }catch(e){}
+  smsChanged(); renderAccPage(); toast(after&&after.custom?"Renamed to "+after.name:"Original name back"); }
+
+/* ---------- v2.10: daily update with Total.txt only ---------- */
+const lastUpd=()=>+ls.get("money_last_update")||0;
+function openUpdate(){ $s("updErr").hidden=true; const t=lastUpd(); $s("updLast").textContent="Last update: "+(t?when(t):"never"); $s("upd").hidden=false; }
+function when(t){ const d=new Date(t), n=new Date(), hm=d.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  return d.toDateString()===n.toDateString()?"today "+hm:dShort(d)+" "+hm; }
+$s("updBtn").onclick=openUpdate;
+$s("updClose").onclick=()=>{ $s("upd").hidden=true; };
+$s("updPick").onclick=()=>$s("updFile").click();
+$s("updFile").addEventListener("change",async e=>{ const files=[...e.target.files]; e.target.value="";
+  const txt=files.filter(f=>/\.txt$/i.test(f.name));
+  const err=m=>{ $s("updErr").innerHTML=m; $s("updErr").hidden=false; };
+  if(!files.length) return err("No file was chosen.");
+  if(!txt.length) return err(esc(files[0].name)+" isn't Total.txt. For expense_data.json use <b>⇅ Sync</b> in More.");
+  const wasDirty=isDirty(), syncAt=lastSync(), n0=(EXP.ALL||[]).length;
+  try{ await EXP.importFiles(txt); }catch(x){ return err("Total.txt couldn't be loaded ("+esc(x&&x.message||"unknown error")+")."); }
+  // new SMS alone are not a change to back up: Total.txt is always in iCloud already
+  if(!wasDirty&&syncAt) ls.set("money_clean_at",String(Date.now()));
+  ls.set("money_last_update",String(Date.now())); smsChanged();
+  const n=(EXP.ALL||[]).length-n0; $s("upd").hidden=true; renderHome(); updBars();
+  toast(n>0?"Updated · "+n+" new SMS":"Up to date · no new SMS"); });
 
 /* ---------- start ---------- */
 let start="home"; try{ start=localStorage.getItem("money_tab")||"home"; }catch(e){}
